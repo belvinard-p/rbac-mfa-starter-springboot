@@ -1,4 +1,6 @@
 # Used by the tests only (@ActiveProfiles("test")).
+# Every value that a developer's local .env could change is fixed here, so the tests give the same
+# result on every machine and in CI.
 spring:
   jpa:
     show-sql: false
@@ -9,5 +11,12 @@ spring:
 app:
   jwt:
     secret: test-only-secret-key-that-is-long-enough-for-hs256-0123456789
+    expiration-ms: 900000
+    refresh-expiration-ms: 604800000
   security:
     bcrypt-strength: 4
+  # No first administrator unless a test asks for one with its own properties.
+  bootstrap-admin:
+    username: ""
+    email: ""
+    password: ""
