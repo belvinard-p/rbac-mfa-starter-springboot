@@ -16,12 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Reads the "Authorization: Bearer <token>" header, validates it, and populates
- * the SecurityContext so downstream @PreAuthorize/hasRole checks can use it.
- * An invalid or missing token simply leaves the request unauthenticated —
- * the security rules further down the chain decide whether that's allowed.
- */
+
 @Component
 @RequiredArgsConstructor
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -49,7 +44,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String username = jwtService.extractUsername(token);
             if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                if (jwtService.isTokenValid(token, username)) {
+                if (userDetails.isEnabled() && jwtService.isTokenValid(token, username)) {
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

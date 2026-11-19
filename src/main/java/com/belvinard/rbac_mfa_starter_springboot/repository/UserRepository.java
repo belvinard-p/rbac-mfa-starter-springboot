@@ -1,5 +1,6 @@
 package com.belvinard.rbac_mfa_starter_springboot.repository;
 
+import com.belvinard.rbac_mfa_starter_springboot.model.Role;
 import com.belvinard.rbac_mfa_starter_springboot.model.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
@@ -12,4 +13,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUsername(String username);
 
     boolean existsByEmail(String email);
+
+    long countByRoleAndEnabledTrue(Role role);
 }

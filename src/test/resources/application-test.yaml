@@ -1,0 +1,13 @@
+# Used by the tests only (@ActiveProfiles("test")).
+spring:
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+app:
+  jwt:
+    secret: test-only-secret-key-that-is-long-enough-for-hs256-0123456789
+  security:
+    bcrypt-strength: 4

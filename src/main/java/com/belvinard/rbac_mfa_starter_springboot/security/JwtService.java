@@ -4,6 +4,7 @@ import com.belvinard.rbac_mfa_starter_springboot.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +19,22 @@ import java.util.Date;
 @Service
 public class JwtService {
 
+    private static final int MIN_SECRET_BYTES = 32;
+
     @Value("${app.jwt.secret}")
     private String secret;
 
     @Value("${app.jwt.expiration-ms}")
     private long expirationMs;
+
+    /** HS256 needs a key of at least 256 bits. A short or missing secret stops the application at startup. */
+    @PostConstruct
+    void checkSecret() {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is missing or too short: it must have at least " + MIN_SECRET_BYTES + " bytes (openssl rand -base64 48)");
+        }
+    }
 
     public long getExpirationMs() {
         return expirationMs;

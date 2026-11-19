@@ -71,6 +71,10 @@ public class RefreshTokenService {
             throw new InvalidRefreshTokenException("Refresh token reuse detected — all sessions revoked, please log in again");
         }
 
+        if (!existing.getUser().isEnabled()) {
+            throw new InvalidRefreshTokenException("Account disabled");
+        }
+
         if (existing.getExpiresAt().isBefore(Instant.now())) {
             throw new InvalidRefreshTokenException("Refresh token expired");
         }

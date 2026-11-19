@@ -22,7 +22,14 @@ spring:
 
 app:
   jwt:
-    # Dev-only placeholder — override with a real secret via the JWT_SECRET env var before any real deployment.
-    secret: ${JWT_SECRET:dev-only-secret-key-change-me-before-deploying-anywhere-real-01}
+    # No default on purpose: the application refuses to start without JWT_SECRET (at least 32 bytes).
+    secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:900000} # 15 min access token — short-lived by design, refresh token covers the rest
     refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
+  security:
+    bcrypt-strength: ${BCRYPT_STRENGTH:12}
+  # Optional: creates the first administrator at startup (sign-up always creates a VIEWER).
+  bootstrap-admin:
+    username: ${ADMIN_USERNAME:}
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}

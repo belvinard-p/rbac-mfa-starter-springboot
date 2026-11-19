@@ -40,6 +40,11 @@ public class User {
     @Column(nullable = false, length = 20)
     private Role role;
 
+    /** A disabled account cannot log in, refresh a session or use an existing access token. */
+    @Column(nullable = false)
+    @Builder.Default
+    private boolean enabled = true;
+
     @Column(name = "mfa_enabled", nullable = false)
     @Builder.Default
     private boolean mfaEnabled = false;

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AuthService {
 
+    /** Sign-up always creates a VIEWER. Only an administrator can give a higher role. */
     private static final Role DEFAULT_ROLE = Role.VIEWER;
 
     private final UserRepository userRepository;
@@ -37,7 +38,7 @@ public class AuthService {
                 .username(request.getUsername())
                 .email(request.getEmail())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole() != null ? request.getRole() : DEFAULT_ROLE)
+                .role(DEFAULT_ROLE)
                 .build();
         userRepository.save(user);
 
