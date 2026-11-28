@@ -1,0 +1,23 @@
+# Render Blueprint for the public demo: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: rbac-mfa-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /demo/info
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: DEMO_UI_ENABLED
+        value: "true"
+      - key: DEMO_PUBLIC
+        value: "true"
+      # Cheaper password hashing, for the small free server. Keep the default (12) for a real application.
+      - key: BCRYPT_STRENGTH
+        value: "10"
+      # Render creates a random 256-bit value in base64 for each of them.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MFA_ENCRYPTION_KEY
+        generateValue: true

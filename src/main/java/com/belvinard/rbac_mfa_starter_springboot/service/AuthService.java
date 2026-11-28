@@ -7,6 +7,7 @@ import com.belvinard.rbac_mfa_starter_springboot.exception.ConflictException;
 import com.belvinard.rbac_mfa_starter_springboot.model.Role;
 import com.belvinard.rbac_mfa_starter_springboot.model.User;
 import com.belvinard.rbac_mfa_starter_springboot.repository.UserRepository;
+import com.belvinard.rbac_mfa_starter_springboot.security.AccountPolicy;
 import com.belvinard.rbac_mfa_starter_springboot.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,8 +33,10 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final MfaService mfaService;
     private final LoginAttemptService loginAttemptService;
+    private final AccountPolicy accountPolicy;
 
     public AuthResponse register(RegisterRequest request) {
+        accountPolicy.checkSignUp(request);
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new ConflictException("Username already taken");
         }

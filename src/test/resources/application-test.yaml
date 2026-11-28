@@ -12,6 +12,10 @@ spring:
         format_sql: false
 
 app:
+  demo:
+    enabled: false
+    public: false
+    reset-interval-ms: 3600000
   jwt:
     secret: test-only-secret-key-that-is-long-enough-for-hs256-0123456789
     expiration-ms: 900000

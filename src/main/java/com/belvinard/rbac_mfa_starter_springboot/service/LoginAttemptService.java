@@ -2,6 +2,7 @@ package com.belvinard.rbac_mfa_starter_springboot.service;
 
 import com.belvinard.rbac_mfa_starter_springboot.model.User;
 import com.belvinard.rbac_mfa_starter_springboot.repository.UserRepository;
+import com.belvinard.rbac_mfa_starter_springboot.security.AccountPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +22,7 @@ public class LoginAttemptService {
 
     private final UserRepository userRepository;
     private final Clock clock;
+    private final AccountPolicy accountPolicy;
 
     @Value("${app.security.login.max-attempts}")
     private int maxAttempts;
@@ -32,7 +34,7 @@ public class LoginAttemptService {
     public void recordFailure(String username) {
         userRepository.findForUpdateByUsername(username).ifPresent(user -> {
             Instant now = clock.instant();
-            if (user.isLoginLocked(now)) {
+            if (user.isLoginLocked(now) || !accountPolicy.canBeLocked(user)) {
                 return;
             }
             user.setLoginFailedAttempts(user.getLoginFailedAttempts() + 1);

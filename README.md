@@ -49,6 +49,32 @@ Open <http://localhost:8080/swagger-ui.html>, log in with `/auth/login`, then pa
 
 The tests use their own keys and ignore your `.env`.
 
+## Visual demo
+
+A small web page (plain HTML, CSS and JavaScript) shows the whole flow: sign in, QR code enrolment, backup codes, role-based access and user administration. It calls the real API.
+
+Add `DEMO_UI_ENABLED=true` to `.env`, run the application and open <http://localhost:8080/demo>.
+
+| Account | Role | Password |
+|---------|------|----------|
+| `alice` | `ADMIN` | `Demo-password-2026` |
+| `manu` | `MANAGER` | `Demo-password-2026` |
+| `vera` | `VIEWER` | `Demo-password-2026` |
+| `sam` | `VIEWER`, disabled | `Demo-password-2026` |
+
+These accounts have a public password. The demo is off by default, works only with the in-memory database and must never be enabled next to real data.
+
+### Putting the demo online
+
+`render.yaml` deploys it on Render (**New > Blueprint**, then choose the repository). It sets `DEMO_PUBLIC=true`, which changes this for strangers:
+
+- the shared accounts cannot be disabled, locked, given another role or enrolled in two-factor;
+- sign-up only accepts `@example.com` addresses, up to 100 accounts;
+- all data is reset every hour;
+- the sign-in page offers the shared accounts.
+
+To try two-factor or the account lock online, a visitor creates their own account.
+
 ## API
 
 | Method | Endpoint | Who | Description |

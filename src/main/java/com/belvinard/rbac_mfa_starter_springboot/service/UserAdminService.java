@@ -7,6 +7,7 @@ import com.belvinard.rbac_mfa_starter_springboot.model.Role;
 import com.belvinard.rbac_mfa_starter_springboot.model.User;
 import com.belvinard.rbac_mfa_starter_springboot.repository.RefreshTokenRepository;
 import com.belvinard.rbac_mfa_starter_springboot.repository.UserRepository;
+import com.belvinard.rbac_mfa_starter_springboot.security.AccountPolicy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ public class UserAdminService {
 
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
+    private final AccountPolicy accountPolicy;
 
     @Transactional(readOnly = true)
     public List<UserResponse> list() {
@@ -33,6 +35,7 @@ public class UserAdminService {
     @Transactional
     public UserResponse changeRole(Long userId, Role newRole) {
         User user = find(userId);
+        accountPolicy.checkAdminChange(user);
         if (user.getRole() == Role.ADMIN && newRole != Role.ADMIN) {
             ensureAnotherActiveAdmin(user);
         }
@@ -44,6 +47,7 @@ public class UserAdminService {
     @Transactional
     public UserResponse setEnabled(Long userId, boolean enabled) {
         User user = find(userId);
+        accountPolicy.checkAdminChange(user);
         if (!enabled) {
             if (user.getRole() == Role.ADMIN) {
                 ensureAnotherActiveAdmin(user);

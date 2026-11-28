@@ -35,6 +35,9 @@ public class SecurityConfig {
     @Value("${spring.h2.console.enabled:false}")
     private boolean h2ConsoleEnabled;
 
+    @Value("${app.demo.enabled:false}")
+    private boolean demoEnabled;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(bcryptStrength);
@@ -69,6 +72,10 @@ public class SecurityConfig {
                     auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
                     if (h2ConsoleEnabled) {
                         auth.requestMatchers("/h2-console/**").permitAll();
+                    }
+                    // Static pages only: what they show still comes from the protected API.
+                    if (demoEnabled) {
+                        auth.requestMatchers("/", "/demo", "/demo/**").permitAll();
                     }
                     // Second line of defence: the controller also carries @PreAuthorize.
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");

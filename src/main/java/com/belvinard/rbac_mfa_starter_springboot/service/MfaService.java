@@ -14,6 +14,7 @@ import com.belvinard.rbac_mfa_starter_springboot.repository.BackupCodeRepository
 import com.belvinard.rbac_mfa_starter_springboot.repository.MfaChallengeRepository;
 import com.belvinard.rbac_mfa_starter_springboot.repository.RefreshTokenRepository;
 import com.belvinard.rbac_mfa_starter_springboot.repository.UserRepository;
+import com.belvinard.rbac_mfa_starter_springboot.security.AccountPolicy;
 import com.belvinard.rbac_mfa_starter_springboot.security.SecretCipher;
 import com.belvinard.rbac_mfa_starter_springboot.security.TotpService;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +65,7 @@ public class MfaService {
     private final PasswordEncoder passwordEncoder;
     private final SecretCipher secretCipher;
     private final TotpService totpService;
+    private final AccountPolicy accountPolicy;
     private final Clock clock;
 
     @Value("${app.mfa.challenge-ttl-ms}")
@@ -89,6 +91,7 @@ public class MfaService {
     @Transactional(noRollbackFor = MfaException.class)
     public MfaSetupResponse setup(Long userId, String password) {
         User user = lock(userId);
+        accountPolicy.checkTwoFactorSetup(user);
         if (user.isMfaEnabled()) {
             throw new ConflictException("Two-factor authentication is already enabled");
         }
