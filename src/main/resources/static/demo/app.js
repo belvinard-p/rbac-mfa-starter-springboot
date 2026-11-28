@@ -187,6 +187,14 @@ $("#sign-out").addEventListener("click", async () => {
 document.querySelectorAll("nav button").forEach((button) =>
   button.addEventListener("click", () => openPage(button.dataset.page)));
 
+// ------------------------------------------------------------------ presentation
+
+const how = $("#how");
+$("#how-open").addEventListener("click", () => how.showModal());
+how.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => how.close()));
+// A click on the dimmed background lands on the dialog itself.
+how.addEventListener("click", (event) => { if (event.target === how) how.close(); });
+
 // ------------------------------------------------------------------ public demo
 
 /** Online, the visitor needs to know which accounts exist. Locally, nothing is added to the page. */

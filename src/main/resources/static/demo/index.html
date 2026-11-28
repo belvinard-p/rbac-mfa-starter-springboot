@@ -22,6 +22,7 @@
       <li>Authenticator app codes and backup codes</li>
       <li>Account lock after repeated failures</li>
     </ul>
+    <button type="button" class="how-button" id="how-open" aria-haspopup="dialog">How it works</button>
     <p class="note">Local demo. All accounts are fictional.</p>
   </section>
 
@@ -186,6 +187,51 @@
     </div>
   </section>
 </div>
+
+<!-- ============================================================ presentation -->
+<dialog id="how" aria-labelledby="how-title">
+  <div class="how-head">
+    <div class="brand"><span class="mark" aria-hidden="true"></span> SecureStarter</div>
+    <button type="button" class="how-close" data-close aria-label="Close">&times;</button>
+    <h2 id="how-title">Secure sign-in for your application, without building it from scratch</h2>
+    <p>A password alone is easy to steal. SecureStarter is a ready base for Spring Boot APIs: sign-in, roles and
+      two-factor authentication are already written and tested, so your project can start with your own features.</p>
+  </div>
+
+  <div class="how-body">
+    <h3>What it brings to your users</h3>
+    <div class="benefits">
+      <article><h4>A stolen password is not enough</h4>
+        <p>A code from the phone is asked at sign-in. Backup codes help when the phone is lost.</p></article>
+      <article><h4>Everyone sees only what they should</h4>
+        <p>Admin, Manager and Viewer roles. The server checks the rights on every request.</p></article>
+      <article><h4>Attacks are slowed down</h4>
+        <p>Repeated wrong passwords lock the account. A code works only once. A reused session token closes every session.</p></article>
+      <article><h4>Your team stays in control</h4>
+        <p>An administrator changes roles, disables or unlocks accounts and resets two-factor authentication.</p></article>
+    </div>
+
+    <h3>Try it in two minutes</h3>
+    <ol class="steps">
+      <li>Sign in as a <strong>Viewer</strong>: two areas are refused.</li>
+      <li>Sign in as the <strong>Admin</strong>: everything opens, including user management.</li>
+      <li><strong>Create your own account</strong>, open <em>Security</em> and turn on two-factor with your phone.</li>
+    </ol>
+
+    <h3>Under the hood</h3>
+    <ul class="tags">
+      <li>Java 21</li><li>Spring Boot</li><li>Spring Security</li><li>JWT</li><li>TOTP</li>
+      <li>Automated tests</li><li>Swagger</li><li>Docker</li><li>MIT license</li>
+    </ul>
+    <p class="hint">This is a starter project. Before production, it needs your own database, and the email and password
+      reset flows of your product.</p>
+
+    <div class="row how-actions">
+      <button type="button" class="primary" data-close>Try the demo</button>
+      <a class="how-link" href="https://github.com/belvinard-p/rbac-mfa-starter-springboot" target="_blank" rel="noopener">View the source code</a>
+    </div>
+  </div>
+</dialog>
 
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="app.js"></script>
