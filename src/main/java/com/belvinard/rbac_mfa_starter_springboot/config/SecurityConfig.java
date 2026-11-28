@@ -3,6 +3,7 @@ package com.belvinard.rbac_mfa_starter_springboot.config;
 import com.belvinard.rbac_mfa_starter_springboot.security.JwtAuthFilter;
 import com.belvinard.rbac_mfa_starter_springboot.security.RestAccessDeniedHandler;
 import com.belvinard.rbac_mfa_starter_springboot.security.RestAuthenticationEntryPoint;
+import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -31,6 +32,9 @@ public class SecurityConfig {
     @Value("${app.security.bcrypt-strength:12}")
     private int bcryptStrength;
 
+    @Value("${spring.h2.console.enabled:false}")
+    private boolean h2ConsoleEnabled;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(bcryptStrength);
@@ -58,15 +62,24 @@ public class SecurityConfig {
                 .exceptionHandling(handling -> handling
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
-                        .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
-                        // Second line of defence: the controller also carries @PreAuthorize.
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated()
-                )
-                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+                .authorizeHttpRequests(auth -> {
+                    // Without this, an unexpected server error would be reported to the client as a 401.
+                    auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                    auth.requestMatchers("/auth/**").permitAll();
+                    auth.requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll();
+                    if (h2ConsoleEnabled) {
+                        auth.requestMatchers("/h2-console/**").permitAll();
+                    }
+                    // Second line of defence: the controller also carries @PreAuthorize.
+                    auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
+                    auth.anyRequest().authenticated();
+                })
+                .headers(headers -> {
+                    // The H2 console draws itself in frames of the same site.
+                    if (h2ConsoleEnabled) {
+                        headers.frameOptions(frame -> frame.sameOrigin());
+                    }
+                })
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

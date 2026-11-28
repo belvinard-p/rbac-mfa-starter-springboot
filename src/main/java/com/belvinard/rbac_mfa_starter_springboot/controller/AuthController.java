@@ -6,6 +6,7 @@ import com.belvinard.rbac_mfa_starter_springboot.dto.MfaVerifyRequest;
 import com.belvinard.rbac_mfa_starter_springboot.dto.RegisterRequest;
 import com.belvinard.rbac_mfa_starter_springboot.dto.TokenRequest;
 import com.belvinard.rbac_mfa_starter_springboot.service.AuthService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/** Public routes: no access token needed. */
+@SecurityRequirements
 @RestController
 @RequestMapping("/auth")
 @RequiredArgsConstructor

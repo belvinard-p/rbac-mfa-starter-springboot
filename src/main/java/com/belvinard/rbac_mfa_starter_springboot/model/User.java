@@ -65,4 +65,16 @@ public class User {
 
     @Column(name = "mfa_locked_until")
     private Instant mfaLockedUntil;
+
+    /** Wrong passwords at login since the last success or the last lock. */
+    @Column(name = "login_failed_attempts", nullable = false)
+    @Builder.Default
+    private int loginFailedAttempts = 0;
+
+    @Column(name = "login_locked_until")
+    private Instant loginLockedUntil;
+
+    public boolean isLoginLocked(Instant now) {
+        return loginLockedUntil != null && loginLockedUntil.isAfter(now);
+    }
 }

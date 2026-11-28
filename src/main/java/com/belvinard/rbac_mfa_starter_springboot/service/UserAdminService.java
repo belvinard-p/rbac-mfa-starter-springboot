@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/** Account management reserved to administrators: list accounts, change a role, enable or disable an account. */
+/** Account management reserved to administrators: list accounts, change a role, enable, disable or unlock. */
 @Service
 @RequiredArgsConstructor
 public class UserAdminService {
@@ -51,6 +51,17 @@ public class UserAdminService {
             refreshTokenRepository.revokeAllByUser(user);
         }
         user.setEnabled(enabled);
+        return UserResponse.from(user);
+    }
+
+    /** Lifts both locks (password and two-factor) without waiting for them to expire. */
+    @Transactional
+    public UserResponse unlock(Long userId) {
+        User user = find(userId);
+        user.setLoginFailedAttempts(0);
+        user.setLoginLockedUntil(null);
+        user.setMfaFailedAttempts(0);
+        user.setMfaLockedUntil(null);
         return UserResponse.from(user);
     }
 

@@ -11,20 +11,25 @@
 	<groupId>com.belvinard</groupId>
 	<artifactId>rbac-mfa-starter-springboot</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
+	<name>rbac-mfa-starter-springboot</name>
+	<description>Spring Boot starter project: JWT authentication, refresh token rotation, role-based access control and TOTP two-factor authentication</description>
+	<url>https://github.com/belvinard-p/rbac-mfa-starter-springboot</url>
 	<licenses>
-		<license/>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/license/mit</url>
+		</license>
 	</licenses>
 	<developers>
-		<developer/>
+		<developer>
+			<id>belvinard-p</id>
+			<url>https://github.com/belvinard-p</url>
+		</developer>
 	</developers>
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<connection>scm:git:https://github.com/belvinard-p/rbac-mfa-starter-springboot.git</connection>
+		<developerConnection>scm:git:git@github.com:belvinard-p/rbac-mfa-starter-springboot.git</developerConnection>
+		<url>https://github.com/belvinard-p/rbac-mfa-starter-springboot</url>
 	</scm>
 	<properties>
 		<java.version>21</java.version>
@@ -84,16 +89,6 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-testcontainers</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.testcontainers</groupId>
-			<artifactId>testcontainers-junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 

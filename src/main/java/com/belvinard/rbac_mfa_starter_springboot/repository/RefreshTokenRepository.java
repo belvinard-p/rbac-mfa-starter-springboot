@@ -15,6 +15,11 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+    /** Revokes one token only if it is still active: of two simultaneous requests, exactly one gets 1. */
+    @Modifying
+    @Query("UPDATE RefreshToken r SET r.revoked = true WHERE r.id = :id AND r.revoked = false")
+    int revokeIfActive(@Param("id") Long id);
+
     /**
      * Runs in its own transaction (REQUIRES_NEW) on purpose: this is called right before
      * the caller throws an exception to signal token reuse, and a RuntimeException would

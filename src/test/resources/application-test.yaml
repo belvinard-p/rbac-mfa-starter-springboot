@@ -2,6 +2,9 @@
 # Every value that a developer's local .env could change is fixed here, so the tests give the same
 # result on every machine and in CI.
 spring:
+  h2:
+    console:
+      enabled: false
   jpa:
     show-sql: false
     properties:
@@ -15,6 +18,9 @@ app:
     refresh-expiration-ms: 604800000
   security:
     bcrypt-strength: 4
+    login:
+      max-attempts: 5
+      lock-duration-ms: 900000
   mfa:
     # Test value only: base64 of "0123456789abcdef0123456789abcdef".
     encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=

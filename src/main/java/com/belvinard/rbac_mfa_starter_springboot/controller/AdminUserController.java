@@ -11,6 +11,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -41,6 +42,11 @@ public class AdminUserController {
     @PutMapping("/{id}/enabled")
     public UserResponse setEnabled(@PathVariable Long id, @Valid @RequestBody EnabledChangeRequest request) {
         return userAdminService.setEnabled(id, request.getEnabled());
+    }
+
+    @PostMapping("/{id}/unlock")
+    public UserResponse unlock(@PathVariable Long id) {
+        return userAdminService.unlock(id);
     }
 
     /** Recovery for a user who lost the phone and the backup codes. */

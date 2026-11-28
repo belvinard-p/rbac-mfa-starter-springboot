@@ -16,12 +16,7 @@ public class GlobalExceptionHandler {
 
     private static final String ERROR_KEY = "error";
 
-    @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<Map<String, String>> handleIllegalState(IllegalStateException ex) {
-        return ResponseEntity.badRequest().body(Map.of(ERROR_KEY, ex.getMessage()));
-    }
-
-    /** Wrong password, unknown user or disabled account: the same answer, so nothing is revealed. */
+    /** Wrong password, unknown user, disabled or locked account: the same answer, so nothing is revealed. */
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Map<String, String>> handleAuthentication(AuthenticationException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(ERROR_KEY, "Invalid username or password"));

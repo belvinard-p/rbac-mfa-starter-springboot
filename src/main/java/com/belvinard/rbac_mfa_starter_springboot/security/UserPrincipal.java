@@ -14,8 +14,12 @@ public class UserPrincipal implements UserDetails {
 
     private final User user;
 
-    public UserPrincipal(User user) {
+    /** Locked after too many wrong passwords. It only blocks new logins, not the sessions already open. */
+    private final boolean loginLocked;
+
+    public UserPrincipal(User user, boolean loginLocked) {
         this.user = user;
+        this.loginLocked = loginLocked;
     }
 
     @Override
@@ -40,7 +44,7 @@ public class UserPrincipal implements UserDetails {
 
     @Override
     public boolean isAccountNonLocked() {
-        return true;
+        return !loginLocked;
     }
 
     @Override

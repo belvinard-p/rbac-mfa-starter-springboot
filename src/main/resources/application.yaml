@@ -10,12 +10,13 @@ spring:
     password:
   h2:
     console:
-      enabled: true
+      # Gives full access to the database: for local development only.
+      enabled: ${H2_CONSOLE_ENABLED:false}
       path: /h2-console
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -28,6 +29,9 @@ app:
     refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
   security:
     bcrypt-strength: ${BCRYPT_STRENGTH:12}
+    login:
+      max-attempts: 5
+      lock-duration-ms: 900000 # 15 min
   mfa:
     # No default on purpose: 32 bytes in base64, used to encrypt TOTP secrets and hash backup codes.
     encryption-key: ${MFA_ENCRYPTION_KEY:}

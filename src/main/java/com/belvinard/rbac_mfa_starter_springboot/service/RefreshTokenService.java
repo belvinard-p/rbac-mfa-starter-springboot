@@ -66,9 +66,7 @@ public class RefreshTokenService {
                 .orElseThrow(() -> new InvalidRefreshTokenException("Invalid refresh token"));
 
         if (existing.isRevoked()) {
-            log.warn("Reused refresh token detected for user {} — revoking all sessions", existing.getUser().getUsername());
-            refreshTokenRepository.revokeAllByUser(existing.getUser());
-            throw new InvalidRefreshTokenException("Refresh token reuse detected — all sessions revoked, please log in again");
+            throw reuseDetected(existing.getUser());
         }
 
         if (!existing.getUser().isEnabled()) {
@@ -79,8 +77,10 @@ public class RefreshTokenService {
             throw new InvalidRefreshTokenException("Refresh token expired");
         }
 
-        existing.setRevoked(true);
-        refreshTokenRepository.save(existing);
+        if (refreshTokenRepository.revokeIfActive(existing.getId()) == 0) {
+            // Another request used the same token a moment ago.
+            throw reuseDetected(existing.getUser());
+        }
 
         String newRawToken = create(existing.getUser());
         return new RotationResult(existing.getUser(), newRawToken);
@@ -93,6 +93,12 @@ public class RefreshTokenService {
                     token.setRevoked(true);
                     refreshTokenRepository.save(token);
                 });
+    }
+
+    private InvalidRefreshTokenException reuseDetected(User user) {
+        log.warn("Reused refresh token detected for user {}: revoking all sessions", user.getUsername());
+        refreshTokenRepository.revokeAllByUser(user);
+        return new InvalidRefreshTokenException("Refresh token reuse detected: all sessions revoked, please log in again");
     }
 
     private String generateRawToken() {
