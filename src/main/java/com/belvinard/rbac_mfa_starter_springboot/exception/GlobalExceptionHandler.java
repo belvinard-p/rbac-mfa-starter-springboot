@@ -37,6 +37,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(ERROR_KEY, ex.getMessage()));
     }
 
+    @ExceptionHandler(MfaException.class)
+    public ResponseEntity<Map<String, String>> handleMfa(MfaException ex) {
+        return ResponseEntity.status(ex.getStatus()).body(Map.of(ERROR_KEY, ex.getMessage()));
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Map<String, String>> handleUnreadableBody(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest().body(Map.of(ERROR_KEY, "Malformed or invalid request body"));

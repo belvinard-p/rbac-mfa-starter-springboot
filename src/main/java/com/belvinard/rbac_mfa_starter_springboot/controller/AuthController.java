@@ -2,6 +2,7 @@ package com.belvinard.rbac_mfa_starter_springboot.controller;
 
 import com.belvinard.rbac_mfa_starter_springboot.dto.AuthResponse;
 import com.belvinard.rbac_mfa_starter_springboot.dto.LoginRequest;
+import com.belvinard.rbac_mfa_starter_springboot.dto.MfaVerifyRequest;
 import com.belvinard.rbac_mfa_starter_springboot.dto.RegisterRequest;
 import com.belvinard.rbac_mfa_starter_springboot.dto.TokenRequest;
 import com.belvinard.rbac_mfa_starter_springboot.service.AuthService;
@@ -30,6 +31,11 @@ public class AuthController {
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request) {
         return authService.login(request);
+    }
+
+    @PostMapping("/mfa/verify")
+    public AuthResponse verifyMfa(@Valid @RequestBody MfaVerifyRequest request) {
+        return authService.verifyMfa(request.getMfaToken(), request.getCode());
     }
 
     @PostMapping("/refresh")

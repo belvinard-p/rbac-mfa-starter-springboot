@@ -25,4 +25,12 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     @Query("UPDATE RefreshToken r SET r.revoked = true WHERE r.user = :user AND r.revoked = false")
     void revokeAllByUser(@Param("user") User user);
+
+    /**
+     * Forgets the sessions instead of revoking them: used when the two-factor settings change, so that an old
+     * device presenting its token is simply refused, without being treated as a token theft.
+     */
+    @Modifying
+    @Query("DELETE FROM RefreshToken r WHERE r.user = :user")
+    void deleteByUser(@Param("user") User user);
 }

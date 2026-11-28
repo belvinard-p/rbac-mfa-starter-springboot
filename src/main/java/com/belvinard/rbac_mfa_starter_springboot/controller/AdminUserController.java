@@ -3,10 +3,12 @@ package com.belvinard.rbac_mfa_starter_springboot.controller;
 import com.belvinard.rbac_mfa_starter_springboot.dto.EnabledChangeRequest;
 import com.belvinard.rbac_mfa_starter_springboot.dto.RoleChangeRequest;
 import com.belvinard.rbac_mfa_starter_springboot.dto.UserResponse;
+import com.belvinard.rbac_mfa_starter_springboot.service.MfaService;
 import com.belvinard.rbac_mfa_starter_springboot.service.UserAdminService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -24,6 +26,7 @@ import java.util.List;
 public class AdminUserController {
 
     private final UserAdminService userAdminService;
+    private final MfaService mfaService;
 
     @GetMapping
     public List<UserResponse> list() {
@@ -38,5 +41,11 @@ public class AdminUserController {
     @PutMapping("/{id}/enabled")
     public UserResponse setEnabled(@PathVariable Long id, @Valid @RequestBody EnabledChangeRequest request) {
         return userAdminService.setEnabled(id, request.getEnabled());
+    }
+
+    /** Recovery for a user who lost the phone and the backup codes. */
+    @DeleteMapping("/{id}/mfa")
+    public UserResponse resetMfa(@PathVariable Long id) {
+        return mfaService.resetByAdmin(id);
     }
 }

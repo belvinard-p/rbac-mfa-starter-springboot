@@ -28,6 +28,14 @@ app:
     refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
   security:
     bcrypt-strength: ${BCRYPT_STRENGTH:12}
+  mfa:
+    # No default on purpose: 32 bytes in base64, used to encrypt TOTP secrets and hash backup codes.
+    encryption-key: ${MFA_ENCRYPTION_KEY:}
+    # Name shown in the authenticator app.
+    issuer: ${MFA_ISSUER:rbac-mfa-starter}
+    challenge-ttl-ms: 300000 # 5 min to type the code after the password
+    max-attempts: 5
+    lock-duration-ms: 900000 # 15 min
   # Optional: creates the first administrator at startup (sign-up always creates a VIEWER).
   bootstrap-admin:
     username: ${ADMIN_USERNAME:}

@@ -15,6 +15,13 @@ app:
     refresh-expiration-ms: 604800000
   security:
     bcrypt-strength: 4
+  mfa:
+    # Test value only: base64 of "0123456789abcdef0123456789abcdef".
+    encryption-key: MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=
+    issuer: rbac-mfa-starter-test
+    challenge-ttl-ms: 300000
+    max-attempts: 5
+    lock-duration-ms: 900000
   # No first administrator unless a test asks for one with its own properties.
   bootstrap-admin:
     username: ""

@@ -14,6 +14,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
+
 @Entity
 @Table(name = "users")
 @Getter
@@ -49,6 +51,18 @@ public class User {
     @Builder.Default
     private boolean mfaEnabled = false;
 
+    /** Encrypted (see SecretCipher). Present but inactive between the setup and the first valid code. */
     @Column(name = "mfa_secret")
     private String mfaSecret;
+
+    /** Time step of the last accepted TOTP code: the same code cannot be used twice. */
+    @Column(name = "mfa_last_step")
+    private Long mfaLastStep;
+
+    @Column(name = "mfa_failed_attempts", nullable = false)
+    @Builder.Default
+    private int mfaFailedAttempts = 0;
+
+    @Column(name = "mfa_locked_until")
+    private Instant mfaLockedUntil;
 }

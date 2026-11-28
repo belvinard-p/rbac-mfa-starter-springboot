@@ -25,6 +25,7 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final MfaService mfaService;
 
     public AuthResponse register(RegisterRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
@@ -52,7 +53,19 @@ public class AuthService {
         User user = userRepository.findByUsername(request.getUsername())
                 .orElseThrow(() -> new IllegalStateException("User not found"));
 
+        if (user.isMfaEnabled()) {
+            // The password alone opens no session.
+            return AuthResponse.builder()
+                    .mfaRequired(true)
+                    .mfaToken(mfaService.startChallenge(user))
+                    .expiresInMs(mfaService.getChallengeTtlMs())
+                    .build();
+        }
         return buildAuthResponse(user);
+    }
+
+    public AuthResponse verifyMfa(String mfaToken, String code) {
+        return buildAuthResponse(mfaService.completeChallenge(mfaToken, code));
     }
 
     public AuthResponse refresh(String rawRefreshToken) {
