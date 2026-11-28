@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SecureStarter live demo</title>
+  <meta name="description" content="Roles and two-factor authentication for Spring Boot APIs. Live demo.">
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --bg: #f5f6fb; --text: #151a2d; --muted: #5b6178; --line: #e3e5f0; --primary: #4338ca; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; display: flex; flex-direction: column; align-items: center; }
+    header { width: 100%; background: linear-gradient(150deg, #2b2380, #4338ca 55%, #6a5ae6); color: #fff; text-align: center; padding: 2.5rem 1rem 5rem; }
+    .brand { display: inline-flex; align-items: center; gap: .6rem; font-weight: 800; font-size: 1.15rem; }
+    .mark { width: 26px; height: 30px; background: #fff; clip-path: polygon(50% 0, 100% 16%, 100% 55%, 82% 82%, 50% 100%, 18% 82%, 0 55%, 0 16%); }
+    h1 { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.25; margin: 1rem auto 0; max-width: 34rem; }
+    main { width: min(760px, calc(100% - 2rem)); margin-top: -3rem; padding-bottom: 2rem; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1.5rem; box-shadow: 0 12px 32px rgb(21 26 45 / .1); margin-bottom: 1.25rem; text-align: center; }
+    #status { font-weight: 700; font-size: 1.15rem; margin: 0 0 .25rem; }
+    .muted { color: var(--muted); margin: 0; font-size: .95rem; }
+    .track { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin: 1.25rem 0 .75rem; }
+    #bar { height: 100%; width: 3%; background: var(--primary); border-radius: 99px; transition: width 1s linear; }
+    a.button { display: inline-block; margin-top: 1rem; background: var(--primary); color: #fff; text-decoration: none; font-weight: 600; border-radius: 10px; padding: .65rem 1.2rem; }
+    a { color: var(--primary); }
+    figure { margin: .9rem 0 0; }
+    figure img { width: 100%; height: auto; aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 10px; display: block; }
+    figcaption { font-weight: 600; margin-top: .75rem; }
+    .dots { display: flex; justify-content: center; gap: .5rem; margin-top: .75rem; }
+    .dots button { width: 11px; height: 11px; padding: 0; border: 0; border-radius: 50%; background: #c7c9dc; cursor: pointer; }
+    .dots button[aria-current="true"] { background: var(--primary); }
+    footer { margin-top: auto; padding: 1rem; font-size: .9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"></span> SecureStarter</div>
+  <h1>Roles and two-factor authentication for your Spring Boot API</h1>
+</header>
+
+<main>
+  <section class="card">
+    <p id="status" role="status">Starting the live demo…</p>
+    <p class="muted" id="detail">The free server sleeps when nobody uses it. This usually takes about a minute.</p>
+    <div class="track" aria-hidden="true"><div id="bar"></div></div>
+    <p class="muted"><span id="elapsed">0</span> s. The demo opens by itself.</p>
+    <a class="button" id="manual" href="https://rbac-mfa-demo.onrender.com/demo/index.html" hidden>Open the demo</a>
+    <noscript><p><a class="button" href="https://rbac-mfa-demo.onrender.com/demo/index.html">Open the demo</a></p></noscript>
+  </section>
+
+  <section class="card" aria-label="Preview">
+    <p class="muted">Meanwhile, a quick look:</p>
+    <figure>
+      <img id="shot" src="screenshots/02-qr-code.png" alt="Enrol an authenticator app with a QR code" width="1280" height="800">
+      <figcaption id="caption">Enrol an authenticator app with a QR code</figcaption>
+    </figure>
+    <div class="dots" id="dots"></div>
+  </section>
+</main>
+
+<footer><a href="https://github.com/belvinard-p/rbac-mfa-starter-springboot">Source code on GitHub</a></footer>
+
+<script>
+  "use strict";
+  const DEMO = "https://rbac-mfa-demo.onrender.com";
+  const SHOTS = [
+    ["02-qr-code", "Enrol an authenticator app with a QR code"],
+    ["04-two-factor-login", "Two-step login: the password alone is not enough"],
+    ["05-viewer-access-denied", "Role-based access control, enforced by the server"],
+    ["06-user-administration", "Admins manage roles, locks and two-factor reset"],
+    ["03-backup-codes", "Single-use backup codes for a lost phone"],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const started = Date.now();
+  let ready = false;
+
+  // An image loads across sites without any special server setting, and only once the application itself
+  // answers: the host's waiting page is not an image.
+  function probe() {
+    if (ready) return;
+    const image = new Image();
+    let next = setTimeout(probe, 20000);
+    image.onload = open;
+    image.onerror = () => { clearTimeout(next); if (!ready) setTimeout(probe, 4000); };
+    image.src = DEMO + "/demo/ready.svg?t=" + Date.now();
+  }
+
+  function open() {
+    if (ready) return;
+    ready = true;
+    $("status").textContent = "Ready. Opening the demo…";
+    $("bar").style.width = "100%";
+    setTimeout(() => location.assign(DEMO + "/demo/index.html"), 600);
+  }
+
+  setInterval(() => {
+    if (ready) return;
+    const seconds = Math.round((Date.now() - started) / 1000);
+    $("elapsed").textContent = seconds;
+    $("bar").style.width = Math.min(95, 3 + seconds * 1.4) + "%";
+    if (seconds >= 150) {
+      $("detail").textContent = "This is taking longer than usual. You can try to open the demo directly.";
+      $("manual").hidden = false;
+    }
+  }, 1000);
+
+  // Coming back with the browser's back button: start watching again.
+  addEventListener("pageshow", (event) => { if (event.persisted) { ready = false; $("manual").hidden = false; } });
+
+  let current = 0;
+  let timer;
+  const dots = SHOTS.map(([, caption], index) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", caption);
+    dot.addEventListener("click", () => { clearInterval(timer); show(index); });
+    $("dots").append(dot);
+    return dot;
+  });
+
+  function show(index) {
+    current = index;
+    const [file, caption] = SHOTS[index];
+    $("shot").src = "screenshots/" + file + ".png";
+    $("shot").alt = caption;
+    $("caption").textContent = caption;
+    dots.forEach((dot, i) => dot.setAttribute("aria-current", String(i === index)));
+  }
+
+  show(0);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    timer = setInterval(() => show((current + 1) % SHOTS.length), 6000);
+  }
+  probe();
+</script>
+</body>
+</html>

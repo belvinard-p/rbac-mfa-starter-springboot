@@ -12,6 +12,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -49,6 +50,9 @@ class DemoUiTest {
             mvc.perform(get("/demo")).andExpect(redirectedUrl("/demo/index.html"));
             mvc.perform(get("/demo/index.html")).andExpect(status().isOk());
             mvc.perform(get("/demo/app.js")).andExpect(status().isOk());
+            // The waiting page (docs/index.html) loads this image to know that the application is up.
+            mvc.perform(get("/demo/ready.svg")).andExpect(status().isOk())
+                    .andExpect(content().contentType("image/svg+xml"));
         }
 
         @Test

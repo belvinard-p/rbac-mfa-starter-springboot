@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/belvinard-p/rbac-mfa-starter-springboot/actions/workflows/ci.yml/badge.svg)](https://github.com/belvinard-p/rbac-mfa-starter-springboot/actions/workflows/ci.yml)
 
+**[Live demo](https://belvinard-p.github.io/rbac-mfa-starter-springboot/)** (free hosting: the first load can take up to a minute)
+
 A Spring Boot starter project for APIs that need roles and two-factor authentication: JWT login, rotating refresh tokens, role-based access control (RBAC) and TOTP codes (Google Authenticator, Microsoft Authenticator, Authy).
 
 Clone it, keep the security layer and replace the two demo routes with your own endpoints.
@@ -74,6 +76,8 @@ These accounts have a public password. The demo is off by default, works only wi
 - the sign-in page offers the shared accounts.
 
 To try two-factor or the account lock online, a visitor creates their own account.
+
+The free server sleeps when unused. `docs/index.html`, published with GitHub Pages, is the address to share: it shows a waiting screen and opens the demo as soon as the server answers. If you deploy your own copy, change the address in that file.
 
 ## API
 
